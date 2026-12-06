@@ -382,8 +382,7 @@ if (mode === "birthday"){
 const stats = [];
 if (isBirthday) stats.push(["🎂", "today", "is your day"]);
 else stats.push([daysTo(nextBday), "days", "to your birthday"]);
-if (isFday) stats.push(["💜", "today", "Friendship Day"]);
-else stats.push([daysTo(nextFday), "days", "to Friendship Day"]);
+if (isFday) stats.push(["💜", "today", "Happy Friendship Day"]);
 if (MET_DATE){
   const met = new Date(MET_DATE + "T00:00:00");
   if (!isNaN(met)) stats.push([Math.floor((today - met) / DAY).toLocaleString(), "days", "of us being friends"]);

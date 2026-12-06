@@ -108,6 +108,40 @@
   .letter .sign{font-style:italic;color:#7c3aed}
   @keyframes unfold{from{opacity:0;transform:translateY(-20px) scaleY(.85)}to{opacity:1;transform:none}}
 
+  /* letter tiles */
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+  .tile{border:1px solid var(--stroke);border-radius:20px;padding:20px 12px;text-align:center;cursor:pointer;font:inherit;color:inherit;background:linear-gradient(160deg,rgba(167,139,250,.28),rgba(244,114,182,.18));transition:transform .25s}
+  .tile:hover{transform:translateY(-3px)}
+  .tile .ic{font-size:2.2rem;display:block;margin-bottom:6px}
+  .tile strong{display:block}
+  .tile small{color:var(--muted);font-size:.78rem}
+  .tile.locked{background:rgba(255,255,255,.04);filter:saturate(.4)}
+  .tile.locked .ic{opacity:.8}
+  .tile.shake{animation:shake .45s}
+  .tile.active{outline:2px solid var(--a2)}
+  @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+  .env-wrap{margin-top:10px}
+
+  /* wish jar */
+  .jar-area{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .jar{position:relative;width:120px;height:150px}
+  .jar .glass{position:absolute;bottom:0;left:0;right:0;height:125px;border:3px solid rgba(255,255,255,.5);border-top:none;border-radius:16px 16px 34px 34px;background:rgba(255,255,255,.06);overflow:hidden}
+  .jar .lid{position:absolute;top:8px;left:12px;right:12px;height:18px;background:linear-gradient(90deg,var(--a1),var(--a2));border-radius:6px;transition:transform .5s}
+  .jar.opening .lid{transform:translateY(-22px) rotate(-14deg)}
+  .jar .papers{position:absolute;bottom:4px;left:6px;right:6px;display:flex;flex-wrap:wrap-reverse;gap:3px;justify-content:center}
+  .jar .papers i{width:14px;height:10px;border-radius:3px;display:block}
+  .fly{position:absolute;top:-30px;left:50%;font-size:22px;transform:translateX(-50%);animation:drop 1s ease-in forwards}
+  @keyframes drop{0%{top:-40px;opacity:0;transform:translateX(-50%) rotate(0)}20%{opacity:1}100%{top:95px;opacity:0;transform:translateX(-50%) rotate(200deg)}}
+  textarea{width:100%;min-height:90px;resize:vertical;border-radius:14px;border:1px solid var(--stroke);background:rgba(255,255,255,.06);color:var(--text);font:inherit;padding:12px 14px}
+  textarea::placeholder{color:var(--muted)}
+  .jar-msg{color:var(--muted);text-align:center;min-height:1.4em;font-size:.95rem}
+
+  /* talk button */
+  .talk{position:fixed;right:16px;bottom:18px;z-index:30;display:flex;align-items:center;gap:8px;text-decoration:none;color:#fff;font-weight:600;padding:12px 18px;border-radius:99px;background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 10px 30px rgba(34,197,94,.4);transform:translateY(120px);transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
+  .talk.in{transform:none}
+  .talk::before{content:"";position:absolute;inset:0;border-radius:99px;border:2px solid #22c55e;animation:ring 2.2s ease-out infinite}
+  @keyframes ring{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(1.35)}}
+
   /* mood */
   .moods{display:flex;gap:14px;justify-content:center;margin:6px 0 14px}
   .mood{font-size:2.2rem;width:70px;height:70px;border-radius:50%;border:1px solid var(--stroke);background:rgba(255,255,255,.06);cursor:pointer;transition:transform .25s}
@@ -118,7 +152,7 @@
 
   iframe{border:0;border-radius:14px;width:100%}
 
-  footer{text-align:center;padding:30px 10px 50px;color:var(--muted)}
+  footer{text-align:center;padding:30px 10px 100px;color:var(--muted)}
   footer .heart{display:inline-block;animation:beat 1.2s ease-in-out infinite}
   @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.3)}30%{transform:scale(1)}45%{transform:scale(1.2)}}
 
@@ -161,7 +195,7 @@
 
   <!-- ============ TODAY ============ -->
   <section class="card reveal">
-    <h3>💌 Message for Today</h3>
+    <h3 id="todayHead">💌 Message for Today</h3>
     <div class="note" id="todayNote"></div>
   </section>
 
@@ -172,17 +206,18 @@
     <div class="flips" id="flips"></div>
   </section>
 
-  <!-- ============ LETTER ============ -->
+  <!-- ============ LETTERS ============ -->
   <section class="card reveal">
-    <h3>✉️ A Letter From Koushik</h3>
-    <div class="env-wrap">
+    <h3>✉️ Letters From Koushik</h3>
+    <p class="muted" style="margin-bottom:16px">Some letters are locked. They open on their day.</p>
+    <div class="tiles" id="tiles"></div>
+    <div class="env-wrap" id="envWrap" hidden>
       <button class="envelope" id="envelope" aria-label="Open the letter">
         <div class="env-paper"></div>
         <div class="env-flap"></div>
         <div class="env-body"></div>
         <div class="env-seal">💜</div>
       </button>
-      <div class="tap" id="envHint">tap to open</div>
       <div class="letter" id="letter" aria-live="polite"></div>
     </div>
   </section>
@@ -198,6 +233,21 @@
     <p class="answer" id="moodAnswer" aria-live="polite"></p>
   </section>
 
+  <!-- ============ WISH JAR ============ -->
+  <section class="card reveal">
+    <h3>🫙 The Wish Jar</h3>
+    <p class="muted" style="margin-bottom:16px">A wish, a worry, a random thought, anything at all. Drop it in and it comes straight to me.</p>
+    <div class="jar-area">
+      <div class="jar" id="jar">
+        <div class="lid"></div>
+        <div class="glass"><div class="papers" id="papers"></div></div>
+      </div>
+      <textarea id="wishText" maxlength="500" placeholder="Write anything here…" aria-label="Your wish or thought"></textarea>
+      <button class="btn" id="wishBtn">Drop it in the jar ✨</button>
+      <p class="jar-msg" id="jarMsg" aria-live="polite"></p>
+    </div>
+  </section>
+
   <!-- ============ SONGS ============ -->
   <section class="card reveal" id="songs" hidden>
     <h3>🎵 Songs for You</h3>
@@ -210,6 +260,8 @@
   </footer>
 </main>
 
+<a class="talk" id="talk" target="_blank" rel="noopener">💬 Talk to me</a>
+
 <script>
 /* =========================================================
    EDIT THESE
@@ -219,6 +271,7 @@ const NAME = "Bhanu";
 const FROM = "Koushik";
 const BIRTHDAY = { month: 12, day: 6 };      // 6 December
 const MET_DATE = "";                          // e.g. "2022-07-15" (leave "" to hide the counter)
+const WHATSAPP = "919972072647";             // your number, with country code, no +
 const SPOTIFY_PLAYLIST_ID = "45zeJmTBHX2tq3nHCEziBB";               // paste the playlist ID from your old file
 
 /* ---------- messages ---------- */
@@ -253,11 +306,52 @@ const OPEN_WHEN = [
 
 const TODAY_NOTES = {
   birthday: `Happy Birthday, ${NAME}! 🎂 Another year of you being the best part of my life's friend list. I hope today is loud, sweet, full of people who love you, and full of cake. Lots of cake.`,
-  friendship: `Happy Friendship Day, ${NICK} 💜 Of all the friends I've ever made, you're the one I'd choose again, every single time.`,
-  normal: `No special occasion today. Just a reminder that you matter, you're doing better than you think, and I'm always one message away. 💜`
+  friendship: `Happy Friendship Day, ${NICK} 💜 Of all the friends I've ever made, you're the one I'd choose again, every single time.`
 };
 
-const LETTER = `Dear ${NICK},
+/* a different note every day (cycles through the list) */
+const DAILY_NOTES = [
+  "Good things are coming your way. Maybe not all today, but they're on the way.",
+  "You don't have to be productive today to be worth something. You already are.",
+  "Small win check: you opened this. That counts. 😄",
+  "Somebody out here thinks you're one of the best people they know. (It's me.)",
+  "Drink some water, stretch for ten seconds, and then go be amazing.",
+  "If today feels heavy, put some of it down. You can pick it back up tomorrow.",
+  "Your laugh is genuinely one of my favourite sounds. Use it today.",
+  "Reminder: you've survived 100% of your bad days so far. Undefeated.",
+  "Do one tiny thing today just because it makes you happy.",
+  "You're not behind in life. You're on your own timeline, and it's a good one.",
+  "Text me a random emoji right now. I'll reply with something dumb. Deal?",
+  "You are allowed to take up space, ask for things, and be cared for.",
+  "Today's mission: be at least half as kind to yourself as you are to others.",
+  "You're braver than the voice in your head says you are.",
+  "Whatever you're worried about, you won't be facing it alone.",
+  "Go outside for two minutes. Look at the sky. Then come back. Trust me.",
+  "Fun fact: the world is slightly better because you're in it. Science.",
+  "It's okay to have a nothing day. Rest is not wasted time.",
+  "You make people feel heard. That's rare. Don't forget it.",
+  "Put on your favourite song and give it your full attention. Doctor's orders. 🎵",
+  "One day you'll look back at this phase and be proud of how you got through it.",
+  "You deserve the same patience you give everyone else.",
+  "Today, pick one thing to look forward to. Even if it's just dinner.",
+  "I'm really, really glad we're friends. That's the whole message.",
+  "Bad moments don't make a bad life. You've got lots of good ones coming.",
+  "You're allowed to start over as many times as you need.",
+  "If nobody told you today: you matter. A lot.",
+  "Take a deep breath. In… and out. There. A little lighter, right?",
+  "You have a way of making ordinary things fun. Never lose that.",
+  "Not every day has to be great. Just get through this one. I'm cheering.",
+  "Treat yourself to something small today. You've earned it.",
+  "You're one of those people who makes hard things look easy. I notice.",
+  "Today's forecast: 100% chance of me thinking you're awesome.",
+  "Whatever happened yesterday, today is a fresh page.",
+  "You're doing better than you think. Way better.",
+  "Message me your mood in one word. I want to know. Genuinely."
+];
+
+/* unlockable letters */
+const LETTERS = [
+  { title:"Birthday 2026", icon:"🎂", unlock:new Date(2026, 11, 6), body:`Dear ${NICK},
 
 It's that day again, the one where the world quietly gets a little better because you showed up in it.
 
@@ -270,7 +364,36 @@ This year I hope you chase whatever makes your eyes light up, rest when you're t
 Happy Birthday, ${NAME}. Here's to another year of me being your most annoying, most loyal friend.
 
 <span class="sign">Always here,
-${FROM}</span>`;
+${FROM}</span>` },
+  { title:"Friendship Day 2027", icon:"💜", unlock:null /* set below: first Sunday of Aug 2027 */, body:`Hey ${NICK},
+
+So the lock finally opened. You waited eight months for this, so I'd better make it good.
+
+Friendship Day is a funny thing. A whole day just to say "you're my friend". But honestly, with you, one day isn't enough to cover it.
+
+You're the person I want to tell first when something good happens, and the one I trust most when something bad does. You've seen me at my most confused, most annoying and most dramatic, and somehow you're still here. That says a lot about you.
+
+If this year has been hard, I hope you know I was in your corner the whole time, even on the days you didn't say anything. And if it's been good, I hope you're proud of yourself, because you should be.
+
+Thank you for being you. Never change that.
+
+Happy Friendship Day, best friend.
+
+<span class="sign">Your forever friend,
+${FROM}</span>` },
+  { title:"Birthday 2027", icon:"🎁", unlock:new Date(2027, 11, 6), body:`Dear ${NAME},
+
+A whole year since the last letter! You made it to another birthday, and I made it to another year of being your friend. We're both winning.
+
+Think about where you were a year ago. Whatever happened in between, the easy parts and the hard parts, you got through all of it. That's not small. That's you being stronger than you give yourself credit for.
+
+I hope this new year of yours brings more days that excite you, more people who make you feel at home, and more moments where you laugh so hard you can't breathe. And for the days that don't go well, you know exactly who to text.
+
+Happy Birthday, ${NICK}. Thank you for another year of being my favourite person to talk to.
+
+<span class="sign">Still here, always,
+${FROM}</span>` }
+];
 
 const MOODS = {
   happy: "Yesss! Keep that smile on. You look good with it 😄",
@@ -297,6 +420,7 @@ function nextDate(getForYear){
   return d;
 }
 const bday = y => new Date(y, BIRTHDAY.month - 1, BIRTHDAY.day);
+LETTERS[1].unlock = friendshipDay(2027);
 const nextBday = nextDate(bday);
 const nextFday = nextDate(friendshipDay);
 const isBirthday = +nextBday === +today;
@@ -390,7 +514,11 @@ if (MET_DATE){
 document.getElementById("stats").innerHTML = stats.map(([n, u, l]) =>
   `<div class="card stat"><b>${n}</b><span>${u === "today" ? "" : u + " "}${l}</span></div>`).join("");
 
-document.getElementById("todayNote").textContent = TODAY_NOTES[mode];
+const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / DAY);
+document.getElementById("todayNote").textContent =
+  mode === "normal" ? DAILY_NOTES[(dayOfYear + today.getFullYear()) % DAILY_NOTES.length] : TODAY_NOTES[mode];
+document.getElementById("todayHead").textContent =
+  "💌 Note for " + today.toLocaleDateString("en-IN", { day: "numeric", month: "long" });
 
 /* ---------- open-when flip cards (no repeats until all shown) ---------- */
 function shuffled(a){ a = [...a]; for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -412,18 +540,71 @@ OPEN_WHEN.forEach(group => {
   flips.appendChild(btn);
 });
 
-/* ---------- envelope letter ---------- */
+/* ---------- unlockable letters ---------- */
+const tiles = document.getElementById("tiles"), envWrap = document.getElementById("envWrap");
 const env = document.getElementById("envelope"), letter = document.getElementById("letter");
-env.addEventListener("click", () => {
-  if (env.classList.contains("open")) return;
-  env.classList.add("open");
-  document.getElementById("envHint").style.display = "none";
+const fmt = d => d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+LETTERS.forEach(L => {
+  const open = today >= L.unlock;
+  const t = document.createElement("button");
+  t.className = "tile" + (open ? "" : " locked");
+  const days = daysTo(L.unlock);
+  t.innerHTML = open
+    ? `<span class="ic">${L.icon}</span><strong>${L.title}</strong><small>tap to read</small>`
+    : `<span class="ic">🔒</span><strong>${L.title}</strong><small>opens in ${days} day${days === 1 ? "" : "s"}<br>${fmt(L.unlock)}</small>`;
+  t.addEventListener("click", () => {
+    if (!open){
+      t.classList.remove("shake"); void t.offsetWidth; t.classList.add("shake");
+      return;
+    }
+    document.querySelectorAll(".tile").forEach(x => x.classList.remove("active"));
+    t.classList.add("active");
+    letter.classList.remove("show");
+    env.classList.remove("open");
+    env.style.display = "";
+    envWrap.hidden = false;
+    envWrap.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    setTimeout(() => env.classList.add("open"), reduce ? 0 : 500);
+    setTimeout(() => {
+      env.style.display = "none";
+      letter.innerHTML = L.body;
+      letter.classList.add("show");
+      confetti(90, .5, .3);
+    }, reduce ? 0 : 1800);
+  });
+  tiles.appendChild(t);
+});
+
+/* ---------- talk to me ---------- */
+const wa = text => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+const talk = document.getElementById("talk");
+talk.href = wa("Hey Koushik, I opened the site 💜");
+
+/* ---------- wish jar ---------- */
+const papers = document.getElementById("papers"), jar = document.getElementById("jar");
+const jarMsg = document.getElementById("jarMsg"), wishText = document.getElementById("wishText");
+let wishCount = 0;
+try { wishCount = parseInt(localStorage.getItem("wishCount") || "0", 10) || 0; } catch (e) {}
+function addPaper(){
+  const i = document.createElement("i");
+  i.style.background = colors[Math.floor(Math.random() * colors.length)];
+  i.style.transform = `rotate(${Math.random() * 60 - 30}deg)`;
+  papers.appendChild(i);
+}
+for (let k = 0; k < Math.min(wishCount, 40); k++) addPaper();
+document.getElementById("wishBtn").addEventListener("click", () => {
+  const text = wishText.value.trim();
+  if (!text){ jarMsg.textContent = "Write something first, even one word 🙂"; return; }
+  jar.classList.add("opening");
+  const f = document.createElement("span"); f.className = "fly"; f.textContent = "📜";
+  jar.appendChild(f);
   setTimeout(() => {
-    env.style.display = "none";
-    letter.innerHTML = LETTER;
-    letter.classList.add("show");
-    if (isBirthday) confetti(90, .5, .3);
-  }, reduce ? 0 : 1300);
+    f.remove(); jar.classList.remove("opening"); addPaper();
+    wishCount++; try { localStorage.setItem("wishCount", wishCount); } catch (e) {}
+    jarMsg.textContent = "It's in the jar! Now hit send in WhatsApp so it reaches me 💜";
+    wishText.value = "";
+    window.open(wa("🫙 From the Wish Jar:\n\n" + text), "_blank");
+  }, reduce ? 0 : 1000);
 });
 
 /* ---------- mood ---------- */
@@ -454,6 +635,7 @@ gift.addEventListener("click", async () => {
   setTimeout(async () => {
     document.getElementById("intro").classList.add("gone");
     document.body.classList.remove("locked");
+    setTimeout(() => talk.classList.add("in"), 2500);
     document.getElementById("badge").textContent = HERO.badge;
     await type(document.getElementById("title"), HERO.title, 60);
     await type(document.getElementById("sub"), HERO.sub, 28);

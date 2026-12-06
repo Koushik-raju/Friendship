@@ -209,7 +209,7 @@
   <!-- ============ LETTERS ============ -->
   <section class="card reveal">
     <h3>✉️ Letters From Koushik</h3>
-    <p class="muted" style="margin-bottom:16px">Some letters are locked. They open on their day.</p>
+    <p class="muted" style="margin-bottom:16px">Tap to open.</p>
     <div class="tiles" id="tiles"></div>
     <div class="env-wrap" id="envWrap" hidden>
       <button class="envelope" id="envelope" aria-label="Open the letter">
@@ -364,34 +364,6 @@ This year I hope you chase whatever makes your eyes light up, rest when you're t
 Happy Birthday, ${NAME}. Here's to another year of me being your most annoying, most loyal friend.
 
 <span class="sign">Always here,
-${FROM}</span>` },
-  { title:"Friendship Day 2027", icon:"💜", unlock:null /* set below: first Sunday of Aug 2027 */, body:`Hey ${NICK},
-
-So the lock finally opened. You waited eight months for this, so I'd better make it good.
-
-Friendship Day is a funny thing. A whole day just to say "you're my friend". But honestly, with you, one day isn't enough to cover it.
-
-You're the person I want to tell first when something good happens, and the one I trust most when something bad does. You've seen me at my most confused, most annoying and most dramatic, and somehow you're still here. That says a lot about you.
-
-If this year has been hard, I hope you know I was in your corner the whole time, even on the days you didn't say anything. And if it's been good, I hope you're proud of yourself, because you should be.
-
-Thank you for being you. Never change that.
-
-Happy Friendship Day, best friend.
-
-<span class="sign">Your forever friend,
-${FROM}</span>` },
-  { title:"Birthday 2027", icon:"🎁", unlock:new Date(2027, 11, 6), body:`Dear ${NAME},
-
-A whole year since the last letter! You made it to another birthday, and I made it to another year of being your friend. We're both winning.
-
-Think about where you were a year ago. Whatever happened in between, the easy parts and the hard parts, you got through all of it. That's not small. That's you being stronger than you give yourself credit for.
-
-I hope this new year of yours brings more days that excite you, more people who make you feel at home, and more moments where you laugh so hard you can't breathe. And for the days that don't go well, you know exactly who to text.
-
-Happy Birthday, ${NICK}. Thank you for another year of being my favourite person to talk to.
-
-<span class="sign">Still here, always,
 ${FROM}</span>` }
 ];
 
@@ -420,7 +392,6 @@ function nextDate(getForYear){
   return d;
 }
 const bday = y => new Date(y, BIRTHDAY.month - 1, BIRTHDAY.day);
-LETTERS[1].unlock = friendshipDay(2027);
 const nextBday = nextDate(bday);
 const nextFday = nextDate(friendshipDay);
 const isBirthday = +nextBday === +today;

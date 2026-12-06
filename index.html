@@ -1,226 +1,471 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hey Chutki, I'm Still Here</title>
-  <style>
-    body {
-      background: #f2f3f7;
-      color: #333;
-      font-family: 'Segoe UI', sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 2rem;
-      text-align: center;
-    }
-    .container {
-      max-width: 700px;
-      background: white;
-      border-radius: 1rem;
-      padding: 2rem;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
-    }
-    h1 {
-      font-size: 2rem;
-      margin-bottom: 1rem;
-    }
-    #messageBox, #vaultMessage, #futureMessage, #letterMessage {
-      margin: 1.5rem 0;
-      padding: 1rem;
-      background: #eef1f5;
-      border-radius: 0.75rem;
-      min-height: 80px;
-      font-size: 1.1rem;
-      display: none;
-      align-items: center;
-      justify-content: center;
-    }
-    button {
-      background-color: #6c63ff;
-      color: white;
-      border: none;
-      padding: 0.75rem 1.5rem;
-      font-size: 1rem;
-      border-radius: 0.5rem;
-      cursor: pointer;
-      margin: 0.5rem;
-      transition: background-color 0.3s;
-    }
-    button:hover {
-      background-color: #5851db;
-    }
-    .memory-wall {
-      margin-top: 2rem;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1rem;
-    }
-    .memory-card {
-      background: #f9f9fc;
-      padding: 1rem;
-      border-radius: 0.75rem;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-      font-size: 0.95rem;
-    }
-    .mood-buttons {
-      margin-top: 1.5rem;
-    }
-    .mood-buttons button {
-      font-size: 1.5rem;
-      padding: 0.5rem 1rem;
-    }
-    iframe {
-      border: none;
-      margin-top: 1rem;
-      width: 100%;
-      border-radius: 0.75rem;
-    }
-    footer {
-      margin-top: 2rem;
-      font-size: 0.9rem;
-      color: #777;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hey Chutki, I'm Still Here 💜</title>
+<meta name="description" content="A little corner of the internet, just for Chutki.">
+<meta property="og:title" content="Open this, Chutki 💜">
+<meta property="og:description" content="A little something made just for you.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://koushik-raju.github.io/Friendship/">
+<meta name="theme-color" content="#0d0b1f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💜</text></svg>">
+<style>
+  :root{
+    --bg:#0d0b1f; --card:rgba(255,255,255,.07); --stroke:rgba(255,255,255,.14);
+    --text:#f4f1ff; --muted:#b9b3d6; --a1:#a78bfa; --a2:#f472b6; --a3:#38bdf8; --gold:#fbbf24;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;line-height:1.6}
+  body.locked{overflow:hidden}
+
+  /* ---------- background ---------- */
+  .aurora{position:fixed;inset:0;z-index:-2;overflow:hidden}
+  .aurora span{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.35;animation:drift 22s ease-in-out infinite alternate}
+  .aurora span:nth-child(1){background:var(--a1);top:-20vmax;left:-15vmax}
+  .aurora span:nth-child(2){background:var(--a2);bottom:-25vmax;right:-20vmax;animation-delay:-7s}
+  .aurora span:nth-child(3){background:var(--a3);top:30%;left:40%;width:40vmax;height:40vmax;opacity:.2;animation-delay:-14s}
+  @keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+  #stars,#confetti{position:fixed;inset:0;pointer-events:none}
+  #stars{z-index:-1}
+  #confetti{z-index:50}
+
+  /* ---------- intro gift ---------- */
+  #intro{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:radial-gradient(circle at 50% 40%,#1e1a3d,#0d0b1f 70%);transition:opacity .9s ease,visibility .9s}
+  #intro.gone{opacity:0;visibility:hidden}
+  #intro p{color:var(--muted);letter-spacing:.2em;text-transform:uppercase;font-size:.8rem}
+  #intro h2{font-size:clamp(1.5rem,5vw,2.2rem);text-align:center;padding:0 20px}
+  .gift{position:relative;width:150px;height:150px;cursor:pointer;animation:wiggle 2.4s ease-in-out infinite;border:none;background:none}
+  .gift .box{position:absolute;bottom:0;left:10px;width:130px;height:100px;background:linear-gradient(135deg,var(--a1),var(--a2));border-radius:10px;box-shadow:0 20px 50px rgba(244,114,182,.35)}
+  .gift .lid{position:absolute;top:22px;left:0;width:150px;height:34px;background:linear-gradient(135deg,#c4b5fd,#f9a8d4);border-radius:8px;transition:transform .8s cubic-bezier(.3,1.6,.5,1)}
+  .gift .ribbon-v{position:absolute;bottom:0;left:66px;width:18px;height:134px;background:var(--gold);border-radius:4px}
+  .gift .bow{position:absolute;top:0;left:50px;font-size:42px;line-height:1;transition:transform .8s cubic-bezier(.3,1.6,.5,1)}
+  .gift.open{animation:none}
+  .gift.open .lid{transform:translateY(-70px) rotate(-18deg)}
+  .gift.open .bow{transform:translateY(-90px) rotate(25deg)}
+  .tap{color:var(--muted);font-size:.95rem;animation:pulse 1.8s ease-in-out infinite}
+  @keyframes wiggle{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-6deg)}90%{transform:rotate(6deg)}95%{transform:rotate(-3deg)}}
+  @keyframes pulse{50%{opacity:.4}}
+
+  /* ---------- layout ---------- */
+  main{max-width:760px;margin:0 auto;padding:60px 18px 40px;display:flex;flex-direction:column;gap:26px}
+  .card{background:var(--card);border:1px solid var(--stroke);border-radius:24px;padding:26px 22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  .reveal{opacity:0;transform:translateY(30px);transition:opacity .8s ease,transform .8s ease}
+  .reveal.in{opacity:1;transform:none}
+  h3{font-size:1.25rem;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .muted{color:var(--muted)}
+
+  /* hero */
+  .hero{text-align:center;padding:30px 10px 10px}
+  .badge{display:inline-block;padding:6px 14px;border-radius:99px;border:1px solid var(--stroke);background:rgba(255,255,255,.06);font-size:.85rem;margin-bottom:18px}
+  .hero h1{font-size:clamp(2.1rem,8vw,3.6rem);line-height:1.15;font-weight:800;background:linear-gradient(90deg,#c4b5fd,#f9a8d4,#7dd3fc,#c4b5fd);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite;min-height:1.2em}
+  @keyframes shine{to{background-position:300% 0}}
+  .hero .sub{margin-top:14px;font-size:1.05rem;color:var(--muted);min-height:3.2em}
+  .cursor::after{content:"|";margin-left:2px;animation:pulse 1s steps(1) infinite;color:var(--a2)}
+  .party{margin-top:18px}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+  .stat{text-align:center;padding:20px 12px}
+  .stat b{display:block;font-size:2rem;background:linear-gradient(90deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat span{font-size:.85rem;color:var(--muted)}
+
+  /* buttons */
+  .btn{appearance:none;border:none;cursor:pointer;font:inherit;font-weight:600;color:#fff;padding:12px 22px;border-radius:14px;background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:0 8px 24px rgba(167,139,250,.35);transition:transform .2s,box-shadow .2s}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(244,114,182,.45)}
+  .btn:active{transform:scale(.97)}
+
+  /* today note */
+  .note{font-size:1.08rem;padding:18px;border-radius:16px;background:rgba(255,255,255,.05);border-left:4px solid var(--a2);margin-top:6px}
+
+  /* flip cards */
+  .flips{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+  .flip{perspective:1000px;height:200px;cursor:pointer;border:none;background:none;font:inherit;color:inherit;text-align:center}
+  .flip-inner{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d}
+  .flip.flipped .flip-inner{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;border:1px solid var(--stroke)}
+  .front{background:linear-gradient(160deg,rgba(167,139,250,.28),rgba(244,114,182,.18))}
+  .front .emo{font-size:2.4rem;margin-bottom:8px}
+  .front small{color:var(--muted);font-size:.75rem;margin-top:6px}
+  .back{background:linear-gradient(160deg,rgba(56,189,248,.22),rgba(167,139,250,.25));transform:rotateY(180deg);font-size:.95rem;overflow:auto}
+  .back small{display:block;color:var(--muted);font-size:.72rem;margin-top:10px}
+
+  /* envelope */
+  .env-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .envelope{position:relative;width:260px;height:170px;cursor:pointer;margin-top:30px;border:none;background:none}
+  .env-body{position:absolute;inset:0;background:linear-gradient(160deg,#7c3aed,#db2777);border-radius:12px;z-index:2;box-shadow:0 18px 40px rgba(124,58,237,.4)}
+  .env-body::before{content:"";position:absolute;inset:0;border-radius:12px;background:linear-gradient(to top right,transparent 49.5%,rgba(255,255,255,.12) 50%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 49.5%,rgba(255,255,255,.12) 50%) right/50% 100% no-repeat}
+  .env-flap{position:absolute;top:0;left:0;width:0;height:0;border-left:130px solid transparent;border-right:130px solid transparent;border-top:95px solid #a855f7;transform-origin:top;transition:transform .6s ease;z-index:3;filter:drop-shadow(0 4px 4px rgba(0,0,0,.2))}
+  .env-seal{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:4;font-size:30px;transition:opacity .3s}
+  .env-paper{position:absolute;left:14px;right:14px;top:10px;height:140px;background:#fffaf3;border-radius:8px;z-index:1;transition:transform .8s ease .4s}
+  .envelope.open .env-flap{transform:rotateX(180deg);z-index:0}
+  .envelope.open .env-seal{opacity:0}
+  .envelope.open .env-paper{transform:translateY(-70px)}
+  .letter{display:none;width:100%;background:#fffaf3;color:#2d2640;border-radius:18px;padding:28px 24px;font-family:Georgia,"Times New Roman",serif;font-size:1.05rem;line-height:1.75;white-space:pre-line;box-shadow:0 20px 50px rgba(0,0,0,.35);animation:unfold .9s ease both}
+  .letter.show{display:block}
+  .letter .sign{font-style:italic;color:#7c3aed}
+  @keyframes unfold{from{opacity:0;transform:translateY(-20px) scaleY(.85)}to{opacity:1;transform:none}}
+
+  /* mood */
+  .moods{display:flex;gap:14px;justify-content:center;margin:6px 0 14px}
+  .mood{font-size:2.2rem;width:70px;height:70px;border-radius:50%;border:1px solid var(--stroke);background:rgba(255,255,255,.06);cursor:pointer;transition:transform .25s}
+  .mood:hover{transform:scale(1.12) rotate(-6deg)}
+  .mood.pop{animation:pop .5s ease}
+  @keyframes pop{40%{transform:scale(1.35)}100%{transform:scale(1)}}
+  .answer{text-align:center;min-height:1.6em;transition:opacity .4s}
+
+  iframe{border:0;border-radius:14px;width:100%}
+
+  footer{text-align:center;padding:30px 10px 50px;color:var(--muted)}
+  footer .heart{display:inline-block;animation:beat 1.2s ease-in-out infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.3)}30%{transform:scale(1)}45%{transform:scale(1.2)}}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    .reveal{opacity:1;transform:none}
+  }
+</style>
 </head>
-<body>
-  <div class="container">
-    <h1 id="greeting">Hi Chutki 👋</h1>
-    <p>Whenever you feel alone, overwhelmed, or just need a reminder—I'm still here.</p>
+<body class="locked">
 
-    <div id="messageBox">Click the button below to hear from me.</div>
-    <button onclick="showMessage()">When You Feel Alone</button>
+<div class="aurora"><span></span><span></span><span></span></div>
+<canvas id="stars"></canvas>
+<canvas id="confetti"></canvas>
 
-    <div id="vaultMessage"></div>
-    <button onclick="revealVault()">Open When You Need a Smile</button>
+<!-- ============ INTRO ============ -->
+<section id="intro">
+  <p id="introKicker">something for you</p>
+  <h2 id="introTitle">Hey Chutki, I made you something 💜</h2>
+  <button class="gift" id="gift" aria-label="Open your gift">
+    <div class="ribbon-v"></div>
+    <div class="box"></div>
+    <div class="lid"></div>
+    <div class="bow">🎀</div>
+  </button>
+  <div class="tap">tap the gift</div>
+</section>
 
-    <div class="memory-wall">
-      <div class="memory-card">The night you told me to come talk to you when I feel alone—I'll never forget that.</div>
-      <div class="memory-card">That time we laughed over something dumb for like 10 minutes straight—it still makes me smile.</div>
-      <div class="memory-card">Whenever I think no one understands me, I remember how patiently you listen.</div>
-      <div class="memory-card">Even our silences have comfort. That’s not something I feel with everyone.</div>
+<main>
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="badge" id="badge">✨ Just because</div>
+    <h1 id="title"></h1>
+    <p class="sub" id="sub"></p>
+    <button class="btn party" id="partyBtn" hidden>🎉 More confetti</button>
+  </section>
+
+  <!-- ============ STATS ============ -->
+  <section class="stats reveal" id="stats"></section>
+
+  <!-- ============ TODAY ============ -->
+  <section class="card reveal">
+    <h3>💌 Message for Today</h3>
+    <div class="note" id="todayNote"></div>
+  </section>
+
+  <!-- ============ OPEN WHEN ============ -->
+  <section class="card reveal">
+    <h3>📬 Open when…</h3>
+    <p class="muted" style="margin-bottom:16px">Tap a card. Tap again for another one.</p>
+    <div class="flips" id="flips"></div>
+  </section>
+
+  <!-- ============ LETTER ============ -->
+  <section class="card reveal">
+    <h3>✉️ A Letter From Koushik</h3>
+    <div class="env-wrap">
+      <button class="envelope" id="envelope" aria-label="Open the letter">
+        <div class="env-paper"></div>
+        <div class="env-flap"></div>
+        <div class="env-body"></div>
+        <div class="env-seal">💜</div>
+      </button>
+      <div class="tap" id="envHint">tap to open</div>
+      <div class="letter" id="letter" aria-live="polite"></div>
     </div>
+  </section>
 
-    <div id="futureMessage"></div>
-    <button onclick="showFutureMessage()">Message for Today</button>
-
-    <div id="letterMessage"></div>
-    <button onclick="showLetter()">Open Letter From Koushik</button>
-
-    <div class="mood-buttons">
-      <p>How are you feeling today?</p>
-      <button onclick="showMood('😊')">😊</button>
-      <button onclick="showMood('😐')">😐</button>
-      <button onclick="showMood('😔')">😔</button>
+  <!-- ============ MOOD ============ -->
+  <section class="card reveal">
+    <h3>🌈 How are you feeling today?</h3>
+    <div class="moods">
+      <button class="mood" data-mood="happy" aria-label="Happy">😊</button>
+      <button class="mood" data-mood="okay" aria-label="Okay">😐</button>
+      <button class="mood" data-mood="sad" aria-label="Sad">😔</button>
     </div>
-    <div id="moodResponse"></div>
+    <p class="answer" id="moodAnswer" aria-live="polite"></p>
+  </section>
 
-    <p style="margin-top: 2rem; font-weight: bold;">🎵 Songs for You</p>
-    <iframe style="height: 352px;" src="https://open.spotify.com/embed/playlist/45zeJmTBHX2tq3nHCEziBB?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+  <!-- ============ SONGS ============ -->
+  <section class="card reveal" id="songs" hidden>
+    <h3>🎵 Songs for You</h3>
+    <iframe id="spotify" title="Songs for Chutki playlist" height="352" loading="lazy"
+      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+  </section>
 
-    <footer>
-      You’re not alone. Not now, not ever. – K
-    </footer>
-  </div>
+  <footer class="reveal">
+    You're not alone. Not now, not ever. <span class="heart">💜</span><br>– K
+  </footer>
+</main>
 
-  <script>
-    const messages = [
-      "You told me once: 'Come to me if you feel alone.' I hope you know that goes both ways.",
-      "I may not be sitting next to you, but a part of me always listens when you think in silence.",
-      "Take a deep breath. One moment at a time. You don’t have to have it all figured out.",
-      "You're allowed to feel tired. Just don’t forget how strong you are.",
-      "The world gets heavy sometimes, but you're someone who carries it with grace. And I see that.",
-      "Don’t forget to tell your brain to chill sometimes. It’s overthinking again.",
-      "If you’re smiling right now, good. If not, go drink water and try again 😄.",
-      "You're the kind of friend who makes boring things fun and hard days lighter.",
-      "This is a Bhanu Appreciation Message™. You’ve been amazing today.",
-      "I hope something makes you laugh so hard today that your stomach hurts.",
-      "Some people just listen. You understand. And that’s rare.",
-      "You’ve made more impact just by being there than you’ll ever realize.",
-      "No matter how far life takes us, I hope you’ll still feel this friendship close.",
-      "If this page feels small, it’s because words can’t fully hold everything you’ve done for me."
-    ];
+<script>
+/* =========================================================
+   EDIT THESE
+   ========================================================= */
+const NICK = "Chutki";
+const NAME = "Bhanu";
+const FROM = "Koushik";
+const BIRTHDAY = { month: 12, day: 6 };      // 6 December
+const MET_DATE = "";                          // e.g. "2022-07-15" (leave "" to hide the counter)
+const SPOTIFY_PLAYLIST_ID = "45zeJmTBHX2tq3nHCEziBB";               // paste the playlist ID from your old file
 
-    const vaultMessages = [
-      "You made it through today. That’s enough. I'm proud of you.",
-      "If no one said it today: You’re doing great, really.",
-      "Some days are hard. That doesn’t mean you are.",
-      "You’ve come further than you give yourself credit for.",
-      "You don’t have to be okay every single day. I’m still here, anyway."
-    ];
+/* ---------- messages ---------- */
+const OPEN_WHEN = [
+  { emo:"🫂", label:"you feel alone", msgs:[
+    "You're not alone, Chutki. Even on the quiet days, someone is thinking about you. Me.",
+    "Remember when you told me to come talk whenever I felt alone? Same rule applies to you. Text me. Now.",
+    "Lonely is a feeling, not a fact. The fact is: you have me.",
+    "Close your eyes, take one slow breath, then send me one word. I'll handle the rest.",
+    "Whatever's going on in that head, you don't have to sort it out alone."
+  ]},
+  { emo:"😄", label:"you need a smile", msgs:[
+    "You laugh at your own jokes before you even finish them, and honestly it's the best thing ever.",
+    "If smiles were a currency, you'd have bankrupted me years ago.",
+    "You + me + one stupid joke = twenty minutes of not being able to breathe. Let's do that again soon.",
+    "Somewhere right now I'm probably saying something dumb you'd roll your eyes at. There, you smiled.",
+    "Official notice: you are my favourite human. This is non-negotiable."
+  ]},
+  { emo:"🌧️", label:"you're stressed", msgs:[
+    "One thing at a time. You've handled harder days than this one.",
+    "Drink water. Eat something. Then come back to the problem. It'll look smaller, I promise.",
+    "You don't have to be perfect. You just have to be you, and that's already a lot.",
+    "However today goes, you're still my best friend tonight. That never depends on results."
+  ]},
+  { emo:"💪", label:"you doubt yourself", msgs:[
+    "You're smarter, stronger and kinder than you give yourself credit for.",
+    "I've watched you do things you said you couldn't. Many times. I keep receipts.",
+    "Be as kind to yourself as you are to everyone else.",
+    "The people who know you best think you're amazing. I'm the president of that club."
+  ]}
+];
 
-    const futureNotes = {
-      "8-3": "Happy Friendship Day, Chutki! You’re the calm in my chaos. Thank you for being there.",
-      "12-6": "Happy Birthday Bhanu! 🎉 Just in case you need a reminder—you make life lighter.",
-      "default": "Whatever today is, I’m glad you’re here. One day at a time."
-    };
+const TODAY_NOTES = {
+  birthday: `Happy Birthday, ${NAME}! 🎂 Another year of you being the best part of my life's friend list. I hope today is loud, sweet, full of people who love you, and full of cake. Lots of cake.`,
+  friendship: `Happy Friendship Day, ${NICK} 💜 Of all the friends I've ever made, you're the one I'd choose again, every single time.`,
+  normal: `No special occasion today. Just a reminder that you matter, you're doing better than you think, and I'm always one message away. 💜`
+};
 
-    const letter = `
-      Dear Chutki,<br><br>
-      I don’t know where life will take either of us, but I hope this friendship stays strong no matter what.
-      You’ve been one of the few people who truly listened—without judgment, without rushing me.
-      I built this so that even when I’m not around, you’ll always have a reminder: you matter, you are appreciated, and you are not alone.<br><br>
-      Take care of yourself the way you care for others. You deserve that much and more.<br><br>
-      Your friend,<br>
-      – K
-    `;
+const LETTER = `Dear ${NICK},
 
-    function showMessage() {
-      const randomIndex = Math.floor(Math.random() * messages.length);
-      const box = document.getElementById('messageBox');
-      box.innerText = messages[randomIndex];
-      box.style.display = 'flex';
+It's that day again, the one where the world quietly gets a little better because you showed up in it.
+
+You've seen this little website before, so this year I rebuilt it. Same promise, new coat of paint. Some things deserve an upgrade. Some things, like us, don't need one.
+
+Thank you for the late-night talks, the laughs that made my stomach hurt, the times you listened even when I made zero sense, and for never once letting me feel alone. Not everyone gets a best friend like you. I know I got lucky.
+
+This year I hope you chase whatever makes your eyes light up, rest when you're tired, and remember you never have to carry anything by yourself.
+
+Happy Birthday, ${NAME}. Here's to another year of me being your most annoying, most loyal friend.
+
+<span class="sign">Always here,
+${FROM}</span>`;
+
+const MOODS = {
+  happy: "Yesss! Keep that smile on. You look good with it 😄",
+  okay:  "Okay is okay. Want to tell me about it? I've got time. Always.",
+  sad:   "Come here 🫂 Whatever it is, we'll figure it out together. Text me, seriously."
+};
+
+/* =========================================================
+   LOGIC
+   ========================================================= */
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const now = new Date();
+const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const DAY = 86400000;
+
+function friendshipDay(year){            // first Sunday of August
+  const d = new Date(year, 7, 1);
+  d.setDate(1 + (7 - d.getDay()) % 7);
+  return d;
+}
+function nextDate(getForYear){
+  let d = getForYear(today.getFullYear());
+  if (d < today) d = getForYear(today.getFullYear() + 1);
+  return d;
+}
+const bday = y => new Date(y, BIRTHDAY.month - 1, BIRTHDAY.day);
+const nextBday = nextDate(bday);
+const nextFday = nextDate(friendshipDay);
+const isBirthday = +nextBday === +today;
+const isFday = +nextFday === +today;
+const mode = isBirthday ? "birthday" : isFday ? "friendship" : "normal";
+const daysTo = d => Math.round((d - today) / DAY);
+
+/* ---------- star background ---------- */
+const sc = document.getElementById("stars"), sx = sc.getContext("2d");
+let stars = [];
+function sizeStars(){
+  sc.width = innerWidth * devicePixelRatio; sc.height = innerHeight * devicePixelRatio;
+  stars = Array.from({length: Math.min(140, innerWidth / 6)}, () => ({
+    x: Math.random() * sc.width, y: Math.random() * sc.height,
+    r: (Math.random() * 1.4 + .3) * devicePixelRatio, t: Math.random() * 6.28, s: Math.random() * .02 + .005
+  }));
+}
+function drawStars(){
+  sx.clearRect(0, 0, sc.width, sc.height);
+  for (const s of stars){
+    s.t += s.s; s.y -= .08 * devicePixelRatio;
+    if (s.y < 0) s.y = sc.height;
+    sx.globalAlpha = .35 + Math.sin(s.t) * .35;
+    sx.fillStyle = "#fff"; sx.beginPath(); sx.arc(s.x, s.y, s.r, 0, 6.28); sx.fill();
+  }
+  if (!reduce) requestAnimationFrame(drawStars);
+}
+sizeStars(); drawStars(); addEventListener("resize", sizeStars);
+
+/* ---------- confetti ---------- */
+const cc = document.getElementById("confetti"), cx = cc.getContext("2d");
+let bits = [], running = false;
+const colors = ["#a78bfa","#f472b6","#38bdf8","#fbbf24","#34d399","#fff"];
+function confetti(n = 160, ox = .5, oy = .4){
+  if (reduce) return;
+  cc.width = innerWidth; cc.height = innerHeight;
+  for (let i = 0; i < n; i++){
+    const a = Math.random() * 6.28, v = Math.random() * 9 + 4;
+    bits.push({ x: innerWidth * ox, y: innerHeight * oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 5,
+      w: Math.random() * 8 + 4, h: Math.random() * 5 + 3, r: Math.random() * 6.28, vr: Math.random() * .3 - .15,
+      c: colors[i % colors.length], life: 0 });
+  }
+  if (!running){ running = true; requestAnimationFrame(tick); }
+}
+function tick(){
+  cx.clearRect(0, 0, cc.width, cc.height);
+  bits = bits.filter(b => b.life < 220 && b.y < cc.height + 20);
+  for (const b of bits){
+    b.life++; b.vy += .18; b.vx *= .99; b.x += b.vx; b.y += b.vy; b.r += b.vr;
+    cx.save(); cx.translate(b.x, b.y); cx.rotate(b.r);
+    cx.globalAlpha = Math.max(0, 1 - b.life / 220);
+    cx.fillStyle = b.c; cx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); cx.restore();
+  }
+  if (bits.length) requestAnimationFrame(tick); else running = false;
+}
+
+/* ---------- typewriter ---------- */
+function type(el, text, speed = 45){
+  return new Promise(res => {
+    if (reduce){ el.textContent = text; return res(); }
+    el.classList.add("cursor"); el.textContent = ""; let i = 0;
+    (function step(){
+      el.textContent = text.slice(0, ++i);
+      if (i < text.length) setTimeout(step, speed); else { el.classList.remove("cursor"); res(); }
+    })();
+  });
+}
+
+/* ---------- hero ---------- */
+const hour = now.getHours();
+const greet = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+const HERO = {
+  birthday:   { badge:"🎂 It's your birthday!", title:`Happy Birthday, ${NAME}!`, sub:`To the best friend anyone could ask for. Today is all about you, ${NICK}.` },
+  friendship: { badge:"💜 Happy Friendship Day", title:`Happy Friendship Day, ${NICK}!`, sub:"Out of everyone in the world, I'm really glad it's you." },
+  normal:     { badge:"✨ Just because", title:`${greet}, ${NICK}`, sub:"Whenever you feel alone, overwhelmed, or just need a reminder, I'm still here." }
+}[mode];
+if (mode === "birthday"){
+  document.getElementById("introKicker").textContent = "6 December";
+  document.getElementById("introTitle").textContent = `Happy Birthday, ${NICK}! Your gift is here 🎁`;
+}
+
+/* ---------- stats ---------- */
+const stats = [];
+if (isBirthday) stats.push(["🎂", "today", "is your day"]);
+else stats.push([daysTo(nextBday), "days", "to your birthday"]);
+if (isFday) stats.push(["💜", "today", "Friendship Day"]);
+else stats.push([daysTo(nextFday), "days", "to Friendship Day"]);
+if (MET_DATE){
+  const met = new Date(MET_DATE + "T00:00:00");
+  if (!isNaN(met)) stats.push([Math.floor((today - met) / DAY).toLocaleString(), "days", "of us being friends"]);
+}
+document.getElementById("stats").innerHTML = stats.map(([n, u, l]) =>
+  `<div class="card stat"><b>${n}</b><span>${u === "today" ? "" : u + " "}${l}</span></div>`).join("");
+
+document.getElementById("todayNote").textContent = TODAY_NOTES[mode];
+
+/* ---------- open-when flip cards (no repeats until all shown) ---------- */
+function shuffled(a){ a = [...a]; for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const flips = document.getElementById("flips");
+OPEN_WHEN.forEach(group => {
+  let queue = [];
+  const btn = document.createElement("button");
+  btn.className = "flip";
+  btn.innerHTML = `<div class="flip-inner">
+      <div class="face front"><div class="emo">${group.emo}</div><strong>Open when ${group.label}</strong><small>tap to open</small></div>
+      <div class="face back" aria-live="polite"><div><p></p><small>tap for another</small></div></div>
+    </div>`;
+  const p = btn.querySelector(".back p");
+  const next = () => { if (!queue.length) queue = shuffled(group.msgs); p.textContent = queue.pop(); };
+  btn.addEventListener("click", () => {
+    if (!btn.classList.contains("flipped")){ next(); btn.classList.add("flipped"); }
+    else { btn.classList.remove("flipped"); setTimeout(() => { next(); btn.classList.add("flipped"); }, reduce ? 0 : 450); }
+  });
+  flips.appendChild(btn);
+});
+
+/* ---------- envelope letter ---------- */
+const env = document.getElementById("envelope"), letter = document.getElementById("letter");
+env.addEventListener("click", () => {
+  if (env.classList.contains("open")) return;
+  env.classList.add("open");
+  document.getElementById("envHint").style.display = "none";
+  setTimeout(() => {
+    env.style.display = "none";
+    letter.innerHTML = LETTER;
+    letter.classList.add("show");
+    if (isBirthday) confetti(90, .5, .3);
+  }, reduce ? 0 : 1300);
+});
+
+/* ---------- mood ---------- */
+const answer = document.getElementById("moodAnswer");
+document.querySelectorAll(".mood").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".mood").forEach(x => x.classList.remove("pop"));
+  void b.offsetWidth; b.classList.add("pop");
+  answer.style.opacity = 0;
+  setTimeout(() => { answer.textContent = MOODS[b.dataset.mood] || ""; answer.style.opacity = 1; }, 200);
+}));
+
+/* ---------- spotify ---------- */
+if (SPOTIFY_PLAYLIST_ID){
+  document.getElementById("spotify").src = `https://open.spotify.com/embed/playlist/${SPOTIFY_PLAYLIST_ID}?utm_source=generator`;
+  document.getElementById("songs").hidden = false;
+}
+
+/* ---------- scroll reveal ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .15 });
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+/* ---------- open the gift ---------- */
+const gift = document.getElementById("gift");
+gift.addEventListener("click", async () => {
+  if (gift.classList.contains("open")) return;
+  gift.classList.add("open");
+  confetti(200, .5, .45);
+  setTimeout(async () => {
+    document.getElementById("intro").classList.add("gone");
+    document.body.classList.remove("locked");
+    document.getElementById("badge").textContent = HERO.badge;
+    await type(document.getElementById("title"), HERO.title, 60);
+    await type(document.getElementById("sub"), HERO.sub, 28);
+    if (mode !== "normal"){
+      const pb = document.getElementById("partyBtn");
+      pb.hidden = false;
+      pb.addEventListener("click", () => confetti(180, .5, .3));
+      confetti(140, .2, .3); setTimeout(() => confetti(140, .8, .3), 300);
     }
-
-    function revealVault() {
-      const vaultIndex = Math.floor(Math.random() * vaultMessages.length);
-      const box = document.getElementById('vaultMessage');
-      box.innerText = vaultMessages[vaultIndex];
-      box.style.display = 'flex';
-    }
-
-    function showFutureMessage() {
-      const now = new Date();
-      const key = `${now.getMonth() + 1}-${now.getDate()}`;
-      const text = futureNotes[key] || futureNotes["default"];
-      const box = document.getElementById('futureMessage');
-      box.innerText = text;
-      box.style.display = 'flex';
-    }
-
-    function showLetter() {
-      const box = document.getElementById('letterMessage');
-      box.innerHTML = letter;
-      box.style.display = 'flex';
-      box.style.flexDirection = 'column';
-      box.style.textAlign = 'left';
-    }
-
-    function showMood(mood) {
-      const box = document.getElementById('moodResponse');
-      let response = "";
-      if (mood === "😊") response = "That’s great! Keep shining.";
-      if (mood === "😐") response = "It’s okay to feel ‘meh.’ Maybe take a little break.";
-      if (mood === "😔") response = "Bad days happen, but they don’t last forever. You’re not alone.";
-      box.innerText = response;
-    }
-
-    function updateGreeting() {
-      const now = new Date();
-      const hour = now.getHours();
-      let greeting;
-      if (hour < 12) {
-        greeting = "Good morning, Chutki 🌤️";
-      } else if (hour < 18) {
-        greeting = "Good afternoon, Chutki ☀️";
-      } else {
-        greeting = "Good evening, Chutki 🌙";
-      }
-      document.getElementById('greeting').innerText = greeting;
-    }
-
-    updateGreeting();
-  </script>
+  }, reduce ? 0 : 900);
+});
+</script>
 </body>
 </html>
